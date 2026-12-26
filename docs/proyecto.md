@@ -44,7 +44,7 @@ S5 (integrado mediante PR #14) y cambio actual de memoria contextual: hook Claud
 ## Despliegue
 - Destino objetivo: servidor Windows+WSL 24/7; instalación efectiva pendiente de confirmar por Franco.
 - Variables del contrato: MEM_DB, MEM_TOKEN, MEM_URL; `.env.example` contiene valores sintéticos para verificación, no credenciales ni configuración de producción.
-- Migraciones: pendiente documentar el mecanismo real antes de operación.
+- Migraciones: `src/storage/schema.ts` admite `user_version` 0, 1 y 2 y rechaza otras versiones. Para 0 crea el esquema con versión 2; en bases 1 o 2 añade, si faltan, columnas heredadas de archivo, conflicto y reemplazo, y para versión 1 reconstruye el índice FTS antes de establecer la versión 2. `test/previous-database.test.ts` contiene pruebas de compatibilidad; esto no demuestra una migración ni restauración en el host de producción. Para copias, ver [Operación WSL](operacion-wsl.md#comprobar-backup-y-retención).
 - Backup local: el script y las plantillas están implementados y cubiertos por `./verify`; no se afirma que haya copias nocturnas operativas antes de la instalación manual.
 - Comprobación posterior remota (solo lectura por defecto): `VERIFY_TARGET=<url> MEM_TOKEN=<token> ./verify`; la escritura requiere `VERIFY_PERMITIR_ESCRITURA=1` y deja registros de prueba.
 

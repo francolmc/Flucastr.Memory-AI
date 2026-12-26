@@ -7,7 +7,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Should
 
-- [ ] B4 Revisar el estado del plan de documentación y la discrepancia del plan de arquitectura
 
 ## Could
 
@@ -17,6 +16,8 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Done
 
+- [x] B6 Migraciones SQLite documentadas y contrastadas con código y pruebas existentes; host y ejecución de pruebas no verificados; contexto conservado en `docs/proyecto.md`
+- [x] B4 Revisados los planes: arquitectura integrada con estado histórico discrepante; documentación parcial y evidencia en rama no integrada; informes y cambios de estado pendientes de decisión
 - [x] B3 Documentación MCP corregida y contrastada con código y guías; sin prueba nueva de producto; contexto conservado en `docs/proyecto.md`
 - [x] B2 `AGENTS.md` reducido a 2.973 bytes y MCP actualizado a seis herramientas; reglas esenciales conservadas; doctor documental sin hallazgos
 - [x] B1 Contexto del kit creado y revisado en `docs/project.md`; `docs/proyecto.md` y referencias conservados; base pendiente de confirmación
