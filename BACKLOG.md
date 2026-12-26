@@ -10,12 +10,12 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Could
 
-- [ ] B5 Investigar de forma acotada la historia y los informes antes de decidir su destino
 
 ## Won't
 
 ## Done
 
+- [x] B5 Historia e informes revisados de forma acotada: se conservan en su ubicación y la rama antigua intacta; contenido de informes y referencias en `old/v1/registro/` no revisados
 - [x] B6 Migraciones SQLite documentadas y contrastadas con código y pruebas existentes; host y ejecución de pruebas no verificados; contexto conservado en `docs/proyecto.md`
 - [x] B4 Revisados los planes: arquitectura integrada con estado histórico discrepante; documentación parcial y evidencia en rama no integrada; informes y cambios de estado pendientes de decisión
 - [x] B3 Documentación MCP corregida y contrastada con código y guías; sin prueba nueva de producto; contexto conservado en `docs/proyecto.md`
