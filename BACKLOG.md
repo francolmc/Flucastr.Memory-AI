@@ -7,7 +7,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Should
 
-- [ ] B3 Corregir la documentación vigente de MCP
 - [ ] B4 Revisar el estado del plan de documentación y la discrepancia del plan de arquitectura
 
 ## Could
@@ -18,5 +17,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Done
 
+- [x] B3 Documentación MCP corregida y contrastada con código y guías; sin prueba nueva de producto; contexto conservado en `docs/proyecto.md`
 - [x] B2 `AGENTS.md` reducido a 2.973 bytes y MCP actualizado a seis herramientas; reglas esenciales conservadas; doctor documental sin hallazgos
 - [x] B1 Contexto del kit creado y revisado en `docs/project.md`; `docs/proyecto.md` y referencias conservados; base pendiente de confirmación
