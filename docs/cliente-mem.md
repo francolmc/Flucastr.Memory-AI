@@ -15,6 +15,8 @@ Agrega `$HOME/.local/bin` al `PATH` de tu shell. Para comprobar la instalación,
 
 ## Configuración y comandos
 
+`mem doctor` comprueba la configuración remota, la conexión y la autenticación mediante una búsqueda de solo lectura (`/v1/search`) con consulta vacía y el scope resuelto; descarta la respuesta. La respuesta queda limitada por el cliente a 4000 bytes. No prueba permisos generales ni modifica recuerdos, configuración o métricas. Salida `configuration`: `missing` o `invalid` identifica configuración ausente o inválida; `connection: unavailable` indica que no se obtuvo respuesta válida; `authentication: rejected` indica HTTP 401; `access-denied` indica HTTP 403, sin concluir que el token sea inválido. Código 0 indica lectura aceptada, 1 fallo de configuración remota/conexión/autenticación y 2 configuración o scope local inválido/no disponible. El scope se valida con el resolvedor Git habitual y se oculta (como `unavailable`) si contiene el token; ocultarlo no altera el scope enviado a la lectura remota ni implica que sea inválido.
+
 Define `MEM_URL` como el origen HTTPS del servidor y `MEM_TOKEN` como el token entregado al configurar el servidor. No pases el token como argumento: el cliente solo lo lee del entorno. Cada equipo debe obtener el token por el canal privado que Franco configure.
 
 ```sh

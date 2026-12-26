@@ -12,7 +12,7 @@ async function count(env: NodeJS.ProcessEnv, tool: string): Promise<void> {
   try { await incrementStat(env.MEM_AGENT, tool); } catch { process.stderr.write('mem: estadísticas locales no disponibles; la operación continúa\n'); }
 }
 
-const help = `mem — remote Flucastr memory client\n\nUsage:\n  mem save --type TYPE --text TEXT [--scope SCOPE] [--origin ORIGIN]\n  mem search --query TEXT [--scope SCOPE]\n  mem recent [--limit N] [--scope SCOPE]\n  mem context [--scope SCOPE]\n  mem propose --type TYPE --text TEXT [--scope SCOPE] (repeat up to three times)\n  mem proposals\n  mem stats\n  mem discard --id ID\n  mem confirm --id ID\n  mem forget --id ID\n  mem init <claude-code|cursor|codex|pi|claude-desktop> [--instructions]\n  mem init chatgpt --instructions\n  mem serve [--port N]\n`;
+const help = `mem — remote Flucastr memory client\n\nUsage:\n  mem save --type TYPE --text TEXT [--scope SCOPE] [--origin ORIGIN]\n  mem search --query TEXT [--scope SCOPE]\n  mem recent [--limit N] [--scope SCOPE]\n  mem context [--scope SCOPE]\n  mem propose --type TYPE --text TEXT [--scope SCOPE] (repeat up to three times)\n  mem proposals\n  mem stats\n  mem discard --id ID\n  mem confirm --id ID\n  mem forget --id ID\n  mem init <claude-code|cursor|codex|pi|claude-desktop> [--instructions]\n  mem init chatgpt --instructions\n  mem doctor\n  mem serve [--port N]\n`;
 function parse(args: string[]): Record<string,string> {
   const out: Record<string,string> = {};
   for (let i=0;i<args.length;i++) { const k=args[i]!; if (!k.startsWith('--') || Object.hasOwn(out,k.slice(2))) throw new Error(); const v=args[++i]; if (!v || v.startsWith('--')) throw new Error(); out[k.slice(2)]=v; }
@@ -31,6 +31,13 @@ function scopeFor(opts: Record<string,string>): string {
 }
 export async function runMem(args: string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
   if (!args.length || (args.length===1 && args[0]==='--help')) { process.stdout.write(help); return 0; }
+  if (args[0] === 'doctor') {
+    if (args.length !== 1) { process.stderr.write('Invalid command or options.\n'); return 2; }
+    const { diagnose } = await import('./diagnostic.js');
+    const { result, exitCode } = await diagnose(env);
+    process.stdout.write(`${JSON.stringify(result)}\n`);
+    return exitCode;
+  }
   if (args[0]==='init') {
     if (args.length!==2 && !(args.length===3 && args[2]==='--instructions')) { process.stderr.write('Uso: mem init <agente> [--instructions]\n'); return 2; }
     const config=args.length===3 ? agentInstructions(args[1]!) : agentConfig(args[1]!);

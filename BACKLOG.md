@@ -4,7 +4,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Must
 
-- [ ] B9 Diagnosticar conexión, autenticación y scope efectivo sin revelar datos sensibles
 - [ ] B10 Simplificar la instalación segura y repetible del servidor doméstico
 - [ ] B11 Guiar la conexión inicial de un agente preservando su configuración y secretos
 - [ ] B12 Hacer visible la memoria al inicio sin bloquear al agente ante fallos
@@ -30,6 +29,7 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Done
 
+- [x] B9 `mem doctor` validado con 107 pruebas y servidor ficticio; guía en `docs/cliente-mem.md`; permisos generales y recorrido real no verificados, este último en B13
 - [x] B25 Propuestas revisables no bloqueantes validadas con 106 pruebas y agentes simulados; contexto en `docs/project.md`; uso real y entre equipos pendiente en B13
 - [x] B24 Revisión segura validada con 41 pruebas aisladas; texto libre no se guarda automáticamente; límites en `docs/tasks/B24.md` y decisión en `docs/project.md`
 - [x] B23 Diseño de autonomía aprobado; sin implementación, detalles en `docs/tasks/B23.md` y decisión central en `docs/project.md`
