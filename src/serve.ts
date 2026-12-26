@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { openAuthorizedMemory } from './memory.js';
+import { openAuthorizedMemory, validMemoryScope } from './memory.js';
 import { startLocalServer } from './http-server.js';
 import type { HttpAuthenticator } from './http-auth.js';
 
@@ -23,6 +23,30 @@ export async function startServe(args: string[], env: NodeJS.ProcessEnv = proces
     await mkdir(dirname(db), { recursive: true });
   } catch { throw new Error('Unable to start server'); }
   const digest = createHash('sha256').update(token).digest();
+  let agent: { auth: HttpAuthenticator; projectScope: string; enabled: boolean } | undefined;
+  const restrictedNames = ['MEM_RESTRICTED_TOKEN', 'MEM_RESTRICTED_SCOPE', 'MEM_RESTRICTED_AUTONOMY'] as const;
+  const hasRestrictedConfig = restrictedNames.some(name => env[name] !== undefined);
+  if (hasRestrictedConfig) {
+    const restrictedToken = env.MEM_RESTRICTED_TOKEN;
+    const projectScope = env.MEM_RESTRICTED_SCOPE;
+    const autonomy = env.MEM_RESTRICTED_AUTONOMY;
+    if (restrictedToken === undefined || projectScope === undefined || autonomy === undefined ||
+        !/^[A-Za-z0-9._~-]{32,}$/.test(restrictedToken) ||
+        !/^project:.+$/.test(projectScope) || projectScope.trim() !== projectScope || !validMemoryScope(projectScope) ||
+        !['true', 'false'].includes(autonomy)) throw new Error('Unable to start server');
+    const restrictedDigest = createHash('sha256').update(restrictedToken).digest();
+    if (timingSafeEqual(digest, restrictedDigest)) throw new Error('Unable to start server');
+    const restrictedAuth: HttpAuthenticator = {
+      validate(headers) {
+        const value = headers.get('authorization');
+        const match = value && /^Bearer ([A-Za-z0-9._~-]+)$/.exec(value);
+        if (!match) return false;
+        return timingSafeEqual(createHash('sha256').update(match[1]!).digest(), restrictedDigest);
+      },
+      rotate() { throw new Error('Unavailable'); }, revoke() { throw new Error('Unavailable'); }, install() { throw new Error('Unavailable'); },
+    };
+    agent = { auth: restrictedAuth, projectScope, enabled: autonomy === 'true' };
+  }
   const auth: HttpAuthenticator = {
     validate(headers) {
       const value = headers.get('authorization');
@@ -35,7 +59,7 @@ export async function startServe(args: string[], env: NodeJS.ProcessEnv = proces
   };
   const store = openAuthorizedMemory(db);
   let server;
-  try { server = await startLocalServer({ store, auth, port, maxBodyBytes }); }
+  try { server = await startLocalServer({ store, auth, agent, port, maxBodyBytes }); }
   catch { store.close(); throw new Error('Unable to start server'); }
   let closed = false;
   return { address: server.address, async close() { if (closed) return; closed = true; try { await server.close(); } finally { store.close(); } } };

@@ -18,10 +18,18 @@ const token = 'mcp-synthetic-bearer-token-0123456789';
 const mcpBin = join(dirname(fileURLToPath(import.meta.url)), '../src/mcp/index.js');
 const memBin = join(dirname(fileURLToPath(import.meta.url)), '../src/mem.js');
 const start = async (url: string, bearer: string | undefined, projectRoot: string, userName?: string, stateHome?: string, agent?: string) => {
+  const fixtureHome = mkdtempSync(join(tmpdir(), 'mcp-client-home-'));
+  const clientStateHome = stateHome ?? join(fixtureHome, 'state');
+  const clientConfigHome = join(fixtureHome, 'config');
   const client = new Client({ name: 'memory-mcp-test-client', version: '1.0.0' });
-  const transport = new StdioClientTransport({ command: process.execPath, args: [mcpBin], env: { PATH: process.env.PATH ?? '', MEM_URL: url, ...(bearer === undefined ? {} : { MEM_TOKEN: bearer }), ...(userName === undefined ? {} : { MEM_USER_NAME: userName }), ...(stateHome === undefined ? {} : { XDG_STATE_HOME: stateHome }), ...(agent === undefined ? {} : { MEM_AGENT: agent }) }, cwd: projectRoot });
-  await client.connect(transport);
-  return { client, close: () => client.close() };
+  const transport = new StdioClientTransport({ command: process.execPath, args: [mcpBin], env: { PATH: process.env.PATH ?? '', HOME: fixtureHome, XDG_STATE_HOME: clientStateHome, XDG_CONFIG_HOME: clientConfigHome, MEM_URL: url, ...(bearer === undefined ? {} : { MEM_TOKEN: bearer }), ...(userName === undefined ? {} : { MEM_USER_NAME: userName }), ...(agent === undefined ? {} : { MEM_AGENT: agent }) }, cwd: projectRoot });
+  try {
+    await client.connect(transport);
+  } catch (error) {
+    rmSync(fixtureHome, { recursive: true, force: true });
+    throw error;
+  }
+  return { client, close: async () => { try { await client.close(); } finally { rmSync(fixtureHome, { recursive: true, force: true }); } } };
 };
 const textOf = (result: unknown) => {
   const content = result && typeof result === 'object' && 'content' in result && Array.isArray(result.content) ? result.content : [];
@@ -213,7 +221,8 @@ test('MCP stdio uses the authenticated HTTP server and real SQLite for tools, sc
         mkdirSync(root); execFileSync('git', ['init', '-q'], { cwd: root });
         execFileSync('git', ['config', '--local', 'flucastr-memory.scope', 'project:compartido'], { cwd: root });
       }
-      const first = await start(url, token, firstRoot); const second = await start(url, token, secondRoot);
+      const cloneStateHome = join(dir, 'clone-proposals-state');
+      const first = await start(url, token, firstRoot, undefined, cloneStateHome); const second = await start(url, token, secondRoot, undefined, cloneStateHome);
       try {
         const saved = await first.client.callTool({ name: 'memory_save', arguments: { type: 'decision', text: 'configured MCP clone marker', scope: 'project:compartido', id: 'mcp-shared-clone' } });
         assert.equal(saved.isError, undefined);
@@ -228,6 +237,10 @@ test('MCP stdio uses the authenticated HTTP server and real SQLite for tools, sc
         assert.match(textOf(context), /configured MCP clone marker/);
         const proposal = await second.client.callTool({ name: 'memory_propose', arguments: { proposals: [{ type: 'learning', text: 'configured MCP local proposal', scope: 'project:compartido' }] } });
         assert.match(textOf(proposal), /configured MCP local proposal/);
+        const localProposalPath = join(cloneStateHome, 'flucastr-memory-ai', 'proposals.json');
+        const localProposals = await (await import('node:fs/promises')).readFile(localProposalPath, 'utf8');
+        assert.match(localProposals, /configured MCP local proposal/);
+        assert.equal((await exec(process.execPath, [memBin, 'proposals'], { cwd: secondRoot, env: { ...process.env, HOME: join(dir, 'clone-cli-home'), XDG_STATE_HOME: cloneStateHome, XDG_CONFIG_HOME: join(dir, 'clone-cli-config') }, encoding: 'utf8' })).stdout.includes('configured MCP local proposal'), true);
         const outsider = await second.client.callTool({ name: 'memory_search', arguments: { query: 'other MCP project', scope: 'project:OtherMcpProject' } });
         assert.equal(outsider.isError, true);
         assert.match(textOf(outsider), /current project scope or general/);

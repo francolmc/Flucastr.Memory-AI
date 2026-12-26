@@ -27,3 +27,9 @@ mem forget --id ID
 Save, search y recent usan `project:<nombre de la raíz Git>` cuando no se indica `--scope`. Para compartir identidad entre clones con nombres distintos, configura en cada clon (no se versiona): `git config --local flucastr-memory.scope project:compartido`. Esta configuración local tiene precedencia sobre el nombre Git; debe ser un único valor `project:<identificador>` válido. Un valor inválido, repetido o inaccesible falla sin cambiar de scope. Fuera de Git puedes usar un `--scope` explícito; si Git falla dentro de un checkout reconocible, los comandos fallan en lugar de aceptar otro scope. No migra recuerdos: solo asocia consultas futuras y no autoriza proyectos en el servidor. No afecta la memoria nativa del agente. Fuera de un repositorio Git, esos comandos requieren `--scope`; por ejemplo `--scope general`. Save acepta `--origin` para reemplazar el origen automático.
 
 `mem serve [--port N]` inicia el servidor local existente. El cliente remoto no recurre a una base local cuando el servidor no responde.
+
+## Propuestas y escritura restringida
+
+Las propuestas quedan en archivos locales privados hasta que una persona las confirma explícitamente con `mem confirm --id ID`; revisar o confirmar una propuesta no requiere detener al agente. No incluyas secretos, credenciales ni transcripciones completas: el sistema no puede detectar todos los secretos y una propuesta no está garantizada libre de información sensible.
+
+Toda escritura por `/v1/autonomous-memories` está bloqueada, incluso si `MEM_RESTRICTED_AUTONOMY=true`; esa variable no habilita el guardado. Una credencial restringida se limita a un único `project:<identificador>` y no puede usar la ruta privilegiada. Entregar al agente una credencial privilegiada para acceder a esa ruta anula la separación de permisos. Usa `mem search`, `mem confirm` y `mem forget` de forma manual según corresponda. La memoria nativa del agente permanece intacta.
