@@ -4,17 +4,34 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Must
 
+- [ ] B8 Corregir la identidad de proyecto compartida entre clones autorizados
+- [ ] B9 Diagnosticar conexión, autenticación y scope efectivo sin revelar datos sensibles
+- [ ] B10 Simplificar la instalación segura y repetible del servidor doméstico
+- [ ] B11 Guiar la conexión inicial de un agente preservando su configuración y secretos
+- [ ] B12 Hacer visible la memoria al inicio sin bloquear al agente ante fallos
+- [ ] B13 Validar el recorrido real entre equipos y sesiones con datos ficticios
+- [ ] B14 Probar la recuperación desde backup en una base aislada
 
 ## Should
 
+- [ ] B15 Definir el modelo de confianza y permisos de agentes y proyectos
+- [ ] B16 Evaluar y, si se aprueba, implementar acceso MCP remoto seguro
+- [ ] B17 Validar y documentar agentes prioritarios uno por uno
+- [ ] B18 Simplificar la distribución e instalación del cliente
+- [ ] B19 Definir copia independiente y alertas de backup
+- [ ] B20 Corregir documentación de conexión y límites actuales
 
 ## Could
+
+- [ ] B21 Evaluar la relevancia del contexto inicial preservando FTS5
+- [ ] B22 Ampliar soporte a agentes y plataformas elegidos con pruebas reales
 
 
 ## Won't
 
 ## Done
 
+- [x] B7 Entorno objetivo y recorrido Mac Claude Code → Pi WSL definidos en `docs/project.md`; instalación y disponibilidad reales pendientes de validación
 - [x] B5 Historia e informes revisados de forma acotada: se conservan en su ubicación y la rama antigua intacta; contenido de informes y referencias en `old/v1/registro/` no revisados
 - [x] B6 Migraciones SQLite documentadas y contrastadas con código y pruebas existentes; host y ejecución de pruebas no verificados; contexto conservado en `docs/proyecto.md`
 - [x] B4 Revisados los planes: arquitectura integrada con estado histórico discrepante; documentación parcial y evidencia en rama no integrada; informes y cambios de estado pendientes de decisión
