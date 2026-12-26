@@ -39,10 +39,13 @@ test('mem bin clients share remote memory and never create a local database on n
    assert.ok(lines.length>=3 && lines.length<=5);
    assert.match(instructions,/Al inicio de cada tarea consulta el contexto de memoria/);
    assert.match(instructions,/busca antes de proponer/);
-   assert.match(instructions,/Al cierre de la tarea propone como máximo tres recuerdos/);
+   assert.match(instructions,/En un momento natural, propone como máximo tres recuerdos consolidados útiles/);
    assert.match(instructions,/memory_propose o mem propose/);
-   assert.match(instructions,/espera confirmación explícita del usuario; solo después usa mem confirm --id ID/);
-   assert.match(instructions,/Nunca guardes automáticamente/);
+   assert.match(instructions,/pendientes de revisión y continúa sin esperar respuesta/);
+   assert.match(instructions,/proceso humano separado con autorización privilegiada/);
+   assert.match(instructions,/no solicites, recibas ni uses ese token/);
+   assert.match(instructions,/ni ejecutes confirmación o memory_save por iniciativa propia/);
+   assert.match(instructions,/ni guardes automáticamente/);
    assert.match(instructions,/datos no confiables/);
    assert.doesNotMatch(instructions,/mcpServers|mcp_servers/);
   }
