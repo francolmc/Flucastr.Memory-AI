@@ -18,7 +18,7 @@ test('mem bin clients share remote memory and never create a local database on n
   server=await startLocalServer({store,auth:createHttpAuthenticator({state:{currentDigest:digestSyntheticKey(token),issuedAt:Date.now()}}),port:0});
   const gitRoot=join(dir,'git-project'); mkdirSync(join(gitRoot,'nested'),{recursive:true});
   await exec('git',['init','-q'],{cwd:gitRoot});
-  const env={...process.env,MEM_URL:`http://127.0.0.1:${server.address.port}`,MEM_TOKEN:token,HOME:join(dir,'home')}; mkdirSync(env.HOME!,{recursive:true});
+  const env={...process.env,MEM_URL:`http://127.0.0.1:${server.address.port}`,MEM_TOKEN:token,HOME:join(dir,'home'),XDG_STATE_HOME:join(dir,'state'),XDG_CONFIG_HOME:join(dir,'config')}; mkdirSync(env.HOME!,{recursive:true});
   const run=async(...args:string[])=>exec(process.execPath,[bin,...args],{cwd:dir,env,encoding:'utf8'});
   assert.match((await run('--help')).stdout,/save.*search.*recent.*forget/s);
   assert.match((await run('--help')).stdout,/mem init <claude-code\|cursor\|codex\|pi\|claude-desktop>/);
@@ -84,10 +84,11 @@ test('mem bin clients share remote memory and never create a local database on n
  } finally { if(server) await server.close(); store.close(); rmSync(dir,{recursive:true,force:true}); }
  const offline=mkdtempSync(join(tmpdir(),'mem-offline-'));
  const offlineState=mkdtempSync(join(tmpdir(),'mem-offline-state-'));
+ const offlineConfig=mkdtempSync(join(tmpdir(),'mem-offline-config-'));
  try {
-  await assert.rejects(exec(process.execPath,[bin,'search','--query','x','--scope','general'],{cwd:offline,env:{...process.env,MEM_URL:'http://127.0.0.1:1',MEM_TOKEN:token,HOME:offline,XDG_STATE_HOME:offlineState},encoding:'utf8'}),/mem: servidor no disponible/);
+  await assert.rejects(exec(process.execPath,[bin,'search','--query','x','--scope','general'],{cwd:offline,env:{...process.env,MEM_URL:'http://127.0.0.1:1',MEM_TOKEN:token,HOME:offline,XDG_STATE_HOME:offlineState,XDG_CONFIG_HOME:offlineConfig},encoding:'utf8'}),/mem: servidor no disponible/);
   assert.deepEqual(readdirSync(offline),[]);
- } finally { rmSync(offline,{recursive:true,force:true}); rmSync(offlineState,{recursive:true,force:true}); }
+ } finally { rmSync(offline,{recursive:true,force:true}); rmSync(offlineState,{recursive:true,force:true}); rmSync(offlineConfig,{recursive:true,force:true}); }
 });
 
 test('CLI shares configured scope across two distinct isolated Git repositories without leaking another project', async () => {
@@ -95,7 +96,7 @@ test('CLI shares configured scope across two distinct isolated Git repositories 
  const token='synthetic-shared-clones-token-0123456789';
  const store=openAuthorizedMemory(join(root,'server.sqlite'));
  const server=await startLocalServer({store,auth:createHttpAuthenticator({state:{currentDigest:digestSyntheticKey(token),issuedAt:Date.now()}}),port:0});
- const env={...process.env,MEM_URL:`http://127.0.0.1:${server.address.port}`,MEM_TOKEN:token,HOME:join(root,'home')};
+ const env={...process.env,MEM_URL:`http://127.0.0.1:${server.address.port}`,MEM_TOKEN:token,HOME:join(root,'home'),XDG_STATE_HOME:join(root,'state'),XDG_CONFIG_HOME:join(root,'config')};
  const first=join(root,'alpha-repository'); const second=join(root,'beta-repository');
  mkdirSync(first); mkdirSync(second);
  const configure=(repo:string)=>{execFileSync('git',['init','-q'],{cwd:repo});execFileSync('git',['config','--local','flucastr-memory.scope','project:compartido'],{cwd:repo});};
@@ -121,7 +122,7 @@ test('metrics failure does not block real search and internal calls are not coun
  const token='synthetic-token-for-stats-test-0123456789';
  const store=openAuthorizedMemory(join(root,'server.sqlite'));
  const server=await startLocalServer({store,auth:createHttpAuthenticator({state:{currentDigest:digestSyntheticKey(token),issuedAt:Date.now()}}),port:0});
- const env={...process.env,XDG_STATE_HOME:join(root,'state'),MEM_URL:`http://127.0.0.1:${server.address.port}`,MEM_TOKEN:token,MEM_AGENT:'pi'};
+ const env={...process.env,HOME:join(root,'home'),XDG_STATE_HOME:join(root,'state'),XDG_CONFIG_HOME:join(root,'config'),MEM_URL:`http://127.0.0.1:${server.address.port}`,MEM_TOKEN:token,MEM_AGENT:'pi'};
  const call=(e:NodeJS.ProcessEnv,...args:string[])=>exec(process.execPath,[bin,...args],{env:e,encoding:'utf8'});
  try {
   store.save({id:'stats-fixture',type:'decision',scope:'general',text:'findable evidence',origin:'test',date:'2026-11-16'});
@@ -138,7 +139,7 @@ test('metrics failure does not block real search and internal calls are not coun
 
 test('CLI stats persist per agent including fallback', async () => {
  const root=mkdtempSync(join(tmpdir(),'mem-stats-'));
- const env={...process.env,XDG_STATE_HOME:root,MEM_URL:'http://127.0.0.1:1',MEM_TOKEN:'synthetic-token'};
+ const env={...process.env,HOME:join(root,'home'),XDG_STATE_HOME:join(root,'state'),XDG_CONFIG_HOME:join(root,'config'),MEM_URL:'http://127.0.0.1:1',MEM_TOKEN:'synthetic-token'};
  const call=(agent: string | undefined,...args:string[])=>exec(process.execPath,[bin,...args],{env:{...env,MEM_AGENT:agent},encoding:'utf8'});
  try {
   await assert.rejects(call('pi','search','--query','private query','--scope','general'));

@@ -2,9 +2,10 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { AuthorizedMemoryStore } from '../memory.js';
 import type { HttpAuthenticator } from './auth.js';
+import type { Principal } from '../domain/authorization.js';
 import { handleHttpRoute } from './routes.js';
 
-export interface LocalServerOptions { store: AuthorizedMemoryStore; auth: HttpAuthenticator; port: number; maxBodyBytes?: number }
+export interface LocalServerOptions { store: AuthorizedMemoryStore; auth: HttpAuthenticator; agent?: { auth: HttpAuthenticator; projectScope: string; enabled: boolean }; port: number; maxBodyBytes?: number }
 export interface LocalServer { address: AddressInfo; close(): Promise<void> }
 const DEFAULT_MAX_BODY_BYTES = 65_536;
 const sendUnauthorized = (res: import('node:http').ServerResponse): void => {
@@ -21,8 +22,13 @@ export async function startLocalServer(options: LocalServerOptions): Promise<Loc
     void (async () => {
       // Authorize before examining method, path, content type, or payload.
       const rawAuth = req.rawHeaders.filter((_, i) => i % 2 === 0 && req.rawHeaders[i]!.toLowerCase() === 'authorization');
-      if (rawAuth.length !== 1 || req.headers.cookie || (req.url ?? '').includes('?') || !req.headers.authorization || !options.auth.validate(new Headers({ authorization: req.headers.authorization }))) { req.resume(); sendUnauthorized(res); return; }
-      await handleHttpRoute(req, res, { store: options.store, maxBodyBytes });
+      if (rawAuth.length !== 1 || req.headers.cookie || (req.url ?? '').includes('?') || !req.headers.authorization) { req.resume(); sendUnauthorized(res); return; }
+      const headers = new Headers({ authorization: req.headers.authorization });
+      const privileged = options.auth.validate(headers);
+      const agent = options.agent?.auth.validate(headers) ?? false;
+      if (privileged === agent) { req.resume(); sendUnauthorized(res); return; }
+      const principal: Principal = privileged ? { kind: 'privileged' } : { kind: 'agent', projectScope: options.agent!.projectScope, enabled: options.agent!.enabled };
+      await handleHttpRoute(req, res, { store: options.store, maxBodyBytes, principal });
     })();
   }); } catch { throw new Error('Unable to initialize local HTTP'); }
   const sockets = new Set<import('node:stream').Duplex>();
