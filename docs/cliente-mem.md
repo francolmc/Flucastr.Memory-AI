@@ -24,6 +24,6 @@ mem recent --limit 15
 mem forget --id ID
 ```
 
-Save, search y recent usan `project:<nombre de la raíz Git>` cuando no se indica `--scope`. Fuera de un repositorio Git, esos comandos requieren `--scope`; por ejemplo `--scope general`. Save acepta `--origin` para reemplazar el origen automático.
+Save, search y recent usan `project:<nombre de la raíz Git>` cuando no se indica `--scope`. Para compartir identidad entre clones con nombres distintos, configura en cada clon (no se versiona): `git config --local flucastr-memory.scope project:compartido`. Esta configuración local tiene precedencia sobre el nombre Git; debe ser un único valor `project:<identificador>` válido. Un valor inválido, repetido o inaccesible falla sin cambiar de scope. Fuera de Git puedes usar un `--scope` explícito; si Git falla dentro de un checkout reconocible, los comandos fallan en lugar de aceptar otro scope. No migra recuerdos: solo asocia consultas futuras y no autoriza proyectos en el servidor. No afecta la memoria nativa del agente. Fuera de un repositorio Git, esos comandos requieren `--scope`; por ejemplo `--scope general`. Save acepta `--origin` para reemplazar el origen automático.
 
 `mem serve [--port N]` inicia el servidor local existente. El cliente remoto no recurre a una base local cuando el servidor no responde.

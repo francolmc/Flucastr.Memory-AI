@@ -21,10 +21,11 @@ const systemPromptFrom = (request: string) => (JSON.parse(request) as Array<{ ro
 
 test('Pi SDK receives packaged memory once per session through its real request pipeline', async () => {
   const root = mkdtempSync(join(tmpdir(), 'pi-sdk-context-'));
-  const cwd = join(root, 'pi-project'); const home = join(root, 'home'); const binDir = join(root, 'bin');
+  const cwd = join(root, 'different-directory-name'); const home = join(root, 'home'); const binDir = join(root, 'bin');
   mkdirSync(cwd); mkdirSync(home); mkdirSync(binDir);
   const npmCache = (await exec('npm', ['config', 'get', 'cache'], { encoding: 'utf8' })).stdout.trim();
   await exec('git', ['init', '-q'], { cwd });
+  await exec('git', ['config', '--local', 'flucastr-memory.scope', 'project:pi-project'], { cwd });
   const store = openAuthorizedMemory(join(root, 'server.sqlite'));
   const auth = createHttpAuthenticator({ state: { currentDigest: digestSyntheticKey(token), issuedAt: Date.now() } });
   const server = await startLocalServer({ store, auth, port: 0 });
@@ -211,7 +212,9 @@ test('Pi SDK receives packaged memory once per session through its real request 
     const slowAddress = slowServer.address(); assert.ok(slowAddress && typeof slowAddress !== 'string');
     const slowStart = Date.now();
     try {
-      const slowPath = [join(prefix, 'node_modules', '.bin'), dirname(process.execPath)].join(delimiter);
+      const gitExecutable = spawnSync('which', ['git'], { encoding: 'utf8' });
+      assert.equal(gitExecutable.status, 0, 'Git is available for the isolated slow-client PATH');
+      const slowPath = [join(prefix, 'node_modules', '.bin'), dirname(process.execPath), dirname(gitExecutable.stdout.trim())].join(delimiter);
       const slow = await openSession({ url: `http://127.0.0.1:${slowAddress.port}`, path: slowPath, scope: 'project:pi-project' });
       await slow.session.prompt('slow server');
       assert.equal(slowRequestCount, 1, 'slow HTTP test received exactly one request from the real mem client');

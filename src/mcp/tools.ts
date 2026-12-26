@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { postF03, RemoteHttpError } from '../http-client.js';
 import { buildMemoryContext } from '../context.js';
+import { resolveProjectScope } from '../project-scope.js';
 import { incrementStat, proposeMemories } from '../local-state.js';
 
 const tools = [
@@ -39,12 +39,11 @@ function validArgs(name: string, value: unknown): value is Args {
 }
 
 function projectScope(): string {
-  try {
-    const root = execFileSync('git', ['rev-parse','--show-toplevel'], { cwd: process.cwd(), encoding: 'utf8', stdio: ['ignore','pipe','ignore'] }).trim();
-    const name = root.split(/[\\/]/).filter(Boolean).at(-1);
-    if (!name || name.trim() !== name) throw new Error();
-    return `project:${name}`;
-  } catch { throw new Error('Project scope unavailable; provide an explicit scope.'); }
+  try { return resolveProjectScope(); }
+  catch (error) {
+    if (error instanceof Error && error.message === 'Project scope unavailable.') throw new Error('Project scope unavailable; provide an explicit scope.');
+    throw error;
+  }
 }
 
 function output(value: unknown, untrusted = false) {

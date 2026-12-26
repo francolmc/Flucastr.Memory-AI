@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { execFile } from 'node:child_process';
+import { delimiter, join } from 'node:path';
+import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { openAuthorizedMemory } from '../src/memory.js';
 import { startLocalServer } from '../src/http-server.js';
@@ -77,6 +77,10 @@ test('mem bin clients share remote memory and never create a local database on n
   assert.equal(JSON.parse((await run('search','--query','outside','--scope','general')).stdout).memories[0].id,explicit.id);
   const noScope=await exec(process.execPath,[bin,'save','--type','decision','--text','scope required'],{cwd:dir,env,encoding:'utf8'}).then(()=>{throw new Error('expected scope failure')},e=>e);
   assert.equal(noScope.code,2); assert.match(noScope.stderr,/Invalid command or options/);
+  const brokenGit=join(dir,'broken-git'); mkdirSync(brokenGit); writeFileSync(join(brokenGit,'git'),'#!/bin/sh\nexit 128\n',{mode:0o755});
+  const brokenEnv={...env,PATH:`${brokenGit}${delimiter}${process.env.PATH ?? ''}`};
+  const broken=await exec(process.execPath,[bin,'save','--type','decision','--text','must fail closed','--scope','project:explicit'],{cwd:gitRoot,env:brokenEnv,encoding:'utf8'}).then(()=>{throw new Error('expected broken Git scope failure')},e=>e);
+  assert.equal(broken.code,2); assert.match(broken.stderr,/Invalid command or options/);
  } finally { if(server) await server.close(); store.close(); rmSync(dir,{recursive:true,force:true}); }
  const offline=mkdtempSync(join(tmpdir(),'mem-offline-'));
  const offlineState=mkdtempSync(join(tmpdir(),'mem-offline-state-'));
@@ -84,6 +88,32 @@ test('mem bin clients share remote memory and never create a local database on n
   await assert.rejects(exec(process.execPath,[bin,'search','--query','x','--scope','general'],{cwd:offline,env:{...process.env,MEM_URL:'http://127.0.0.1:1',MEM_TOKEN:token,HOME:offline,XDG_STATE_HOME:offlineState},encoding:'utf8'}),/mem: servidor no disponible/);
   assert.deepEqual(readdirSync(offline),[]);
  } finally { rmSync(offline,{recursive:true,force:true}); rmSync(offlineState,{recursive:true,force:true}); }
+});
+
+test('CLI shares configured scope across two distinct isolated Git repositories without leaking another project', async () => {
+ const root=mkdtempSync(join(tmpdir(),'mem-shared-clones-'));
+ const token='synthetic-shared-clones-token-0123456789';
+ const store=openAuthorizedMemory(join(root,'server.sqlite'));
+ const server=await startLocalServer({store,auth:createHttpAuthenticator({state:{currentDigest:digestSyntheticKey(token),issuedAt:Date.now()}}),port:0});
+ const env={...process.env,MEM_URL:`http://127.0.0.1:${server.address.port}`,MEM_TOKEN:token,HOME:join(root,'home')};
+ const first=join(root,'alpha-repository'); const second=join(root,'beta-repository');
+ mkdirSync(first); mkdirSync(second);
+ const configure=(repo:string)=>{execFileSync('git',['init','-q'],{cwd:repo});execFileSync('git',['config','--local','flucastr-memory.scope','project:compartido'],{cwd:repo});};
+ const run=(cwd:string,...args:string[])=>exec(process.execPath,[bin,...args],{cwd,env,encoding:'utf8'});
+ try {
+  configure(first); configure(second);
+  const saved=JSON.parse((await run(first,'save','--type','decision','--text','shared clone marker')).stdout);
+  const found=JSON.parse((await run(second,'search','--query','shared clone marker')).stdout);
+  assert.deepEqual(found.memories.map((item:{id:string})=>item.id),[saved.id]);
+  const proposal=JSON.parse((await run(second,'propose','--type','learning','--text','shared implicit proposal')).stdout);
+  assert.equal(proposal.proposals[0].scope,'project:compartido');
+  await run(first,'save','--type','decision','--text','unscoped other project','--scope','project:unrelated');
+  const isolated=JSON.parse((await run(second,'search','--query','unscoped other project')).stdout);
+  assert.deepEqual(isolated.memories,[]);
+  store.save({id:'general-shared-fixture',type:'rule',scope:'general',text:'general scope fixture',origin:'test',date:'2026-11-16'});
+  const combined=JSON.parse((await run(second,'search','--query','fixture')).stdout);
+  assert.ok(combined.memories.some((item:{id:string})=>item.id==='general-shared-fixture'));
+ } finally {await server.close();store.close();rmSync(root,{recursive:true,force:true});}
 });
 
 test('metrics failure does not block real search and internal calls are not counted twice', async () => {
