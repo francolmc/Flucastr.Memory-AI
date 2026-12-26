@@ -207,6 +207,36 @@ test('MCP stdio uses the authenticated HTTP server and real SQLite for tools, sc
         assert.equal(store.search({ scope: sharedScope, query: 'independent-client shared-memory marker' }).some(value => value.id === 'mcp-independent-clients'), false);
       } finally { await Promise.all([first.close(), second.close()]); }
     });
+    await t.test('two differently named Git repositories share only their explicitly configured MCP scope', async () => {
+      const firstRoot = join(dir, 'shared-first-repository'); const secondRoot = join(dir, 'shared-second-repository');
+      for (const root of [firstRoot, secondRoot]) {
+        mkdirSync(root); execFileSync('git', ['init', '-q'], { cwd: root });
+        execFileSync('git', ['config', '--local', 'flucastr-memory.scope', 'project:compartido'], { cwd: root });
+      }
+      const first = await start(url, token, firstRoot); const second = await start(url, token, secondRoot);
+      try {
+        const saved = await first.client.callTool({ name: 'memory_save', arguments: { type: 'decision', text: 'configured MCP clone marker', scope: 'project:compartido', id: 'mcp-shared-clone' } });
+        assert.equal(saved.isError, undefined);
+        store.save(memory('mcp-shared-general', 'general', 'configured MCP general marker'));
+        store.save(memory('mcp-shared-outsider', 'project:unrelated', 'configured MCP outsider marker'));
+        const found = await second.client.callTool({ name: 'memory_search', arguments: { query: 'configured MCP' } });
+        const foundMemories = parsedMemories(textOf(found)).memories;
+        assert.ok(foundMemories.some(item => item.id === 'mcp-shared-clone'));
+        assert.ok(foundMemories.some(item => item.id === 'mcp-shared-general'));
+        assert.ok(!foundMemories.some(item => item.id === 'mcp-shared-outsider'));
+        const context = await second.client.callTool({ name: 'memory_context', arguments: {} });
+        assert.match(textOf(context), /configured MCP clone marker/);
+        const proposal = await second.client.callTool({ name: 'memory_propose', arguments: { proposals: [{ type: 'learning', text: 'configured MCP local proposal', scope: 'project:compartido' }] } });
+        assert.match(textOf(proposal), /configured MCP local proposal/);
+        const outsider = await second.client.callTool({ name: 'memory_search', arguments: { query: 'other MCP project', scope: 'project:OtherMcpProject' } });
+        assert.equal(outsider.isError, true);
+        assert.match(textOf(outsider), /current project scope or general/);
+        assert.ok(!textOf(found).includes('other MCP project'));
+      } finally {
+        store.forget('mcp-shared-clone'); await Promise.all([first.close(), second.close()]);
+        rmSync(firstRoot, { recursive: true, force: true }); rmSync(secondRoot, { recursive: true, force: true });
+      }
+    });
     await t.test('search/save/recent/forget isolate project scope and mark memories untrusted', async () => {
       store.save(memory('mcp-seed-a', projectScope, 'crosssession azure compass'));
       store.save(memory('mcp-seed-general', 'general', 'crosssession shared policy'));

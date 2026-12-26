@@ -4,7 +4,8 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Must
 
-- [ ] B8 Corregir la identidad de proyecto compartida entre clones autorizados
+- [ ] B24 Implementar protecciones y control para guardado autónomo de recuerdos de proyecto
+- [ ] B25 Integrar y validar guardado autónomo sin interrupciones en Claude y Pi
 - [ ] B9 Diagnosticar conexión, autenticación y scope efectivo sin revelar datos sensibles
 - [ ] B10 Simplificar la instalación segura y repetible del servidor doméstico
 - [ ] B11 Guiar la conexión inicial de un agente preservando su configuración y secretos
@@ -31,6 +32,8 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Done
 
+- [x] B23 Diseño de autonomía aprobado; sin implementación, detalles en `docs/tasks/B23.md` y decisión central en `docs/project.md`
+- [x] B8 Identidad local compartida validada con 22 pruebas focales; decisión en `docs/project.md` y guías; recorrido entre equipos reales pendiente en B13
 - [x] B7 Entorno objetivo y recorrido Mac Claude Code → Pi WSL definidos en `docs/project.md`; instalación y disponibilidad reales pendientes de validación
 - [x] B5 Historia e informes revisados de forma acotada: se conservan en su ubicación y la rama antigua intacta; contenido de informes y referencias en `old/v1/registro/` no revisados
 - [x] B6 Migraciones SQLite documentadas y contrastadas con código y pruebas existentes; host y ejecución de pruebas no verificados; contexto conservado en `docs/proyecto.md`

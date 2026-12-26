@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { randomUUID } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { postF03 } from './http-client.js';
 import { agentConfig, agentInstructions } from './agent-config.js';
 import { buildMemoryContext } from './context.js';
+import { resolveProjectScope } from './project-scope.js';
 import { confirmProposal, incrementStat, listProposals, proposeMemories, readStats, removeProposal } from './local-state.js';
 
 async function count(env: NodeJS.ProcessEnv, tool: string): Promise<void> {
@@ -18,12 +18,15 @@ function parse(args: string[]): Record<string,string> {
   for (let i=0;i<args.length;i++) { const k=args[i]!; if (!k.startsWith('--') || Object.hasOwn(out,k.slice(2))) throw new Error(); const v=args[++i]; if (!v || v.startsWith('--')) throw new Error(); out[k.slice(2)]=v; }
   return out;
 }
-function projectScope(): string {
-  const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
-  return `project:${basename(root)}`;
-}
+function projectScope(): string { return resolveProjectScope(); }
 function scopeFor(opts: Record<string,string>): string {
-  if (opts.scope) return opts.scope;
+  if (opts.scope) {
+    try { projectScope(); }
+    catch (error) {
+      if (!(error instanceof Error && error.message === 'Project scope unavailable.')) throw new Error('usage');
+    }
+    return opts.scope;
+  }
   try { return projectScope(); } catch { throw new Error('usage'); }
 }
 export async function runMem(args: string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
@@ -104,7 +107,11 @@ export async function runMem(args: string[], env: NodeJS.ProcessEnv = process.en
       else {
         if (!opts.scope.startsWith('project:') || !opts.scope.slice(8).trim() || opts.scope.trim()!==opts.scope) throw new Error('usage');
         try { if (opts.scope!==projectScope()) throw new Error('usage'); scope=opts.scope; }
-        catch (error) { if (error instanceof Error && error.message==='usage') throw error; scope=opts.scope; }
+        catch (error) {
+          if (error instanceof Error && error.message==='usage') throw error;
+          if (error instanceof Error && error.message==='Project scope unavailable.') scope=opts.scope;
+          else throw error;
+        }
       }
       body={scope,limit:100};
     }

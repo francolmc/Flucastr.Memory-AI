@@ -8,7 +8,7 @@ Las integraciones consultan `mem context` al iniciar y entregan contexto acotado
 - Las propuestas locales requieren `flock` de Linux con soporte `--no-fork` o `lockf` de macOS con modo descriptor. Si la utilidad falta o falla, el cliente informa el error y no modifica las propuestas. No instales herramientas como parte de la integración.
 - Instala y configura el cliente remoto siguiendo [Cliente mem](cliente-mem.md). El servidor central debe estar disponible desde el equipo.
 - Define `MEM_URL` y `MEM_TOKEN` en el entorno que hereda Claude Code o Pi. Obtén el token por el canal privado configurado por Franco; no lo pongas en argumentos ni en los archivos de integración.
-- El scope automático es `project:<nombre de la raíz Git>`. Clones con nombres distintos obtienen scopes distintos; repositorios distintos con el mismo nombre de raíz comparten scope. Usa un scope explícito para compartir scopes con nombres diferentes o separar raíces homónimas.
+- El scope automático es `project:<nombre de la raíz Git>`. Clones con nombres distintos obtienen scopes distintos; repositorios distintos con el mismo nombre de raíz comparten scope. Para asociar clones por decisión explícita, ejecuta en cada clon `git config --local flucastr-memory.scope project:compartido`. El valor local tiene precedencia; usa uno solo y válido. No se escribe automáticamente ni se versiona, no migra recuerdos, no autoriza acceso en el servidor y no afecta la memoria nativa del agente. Fuera de Git se admite scope explícito; si Git falla dentro de un checkout reconocible, las integraciones fallan cerradas. `mem`, MCP y la carga de Claude SessionStart/Pi resuelven este valor local desde el repositorio; ambos clones configurados consultan la misma identidad.
 - La recuperación de bloqueos al morir el proceso depende del bloqueo asesor del kernel y de que todos los escritores cooperen sobre el mismo archivo local. En macOS el trabajador mantiene abierto el descriptor bloqueado durante toda la operación; el modo descriptor de `lockf` se basa en el [código publicado por Apple](https://github.com/apple-oss-distributions/shell_cmds/blob/main/lockf/lockf.c) y en [flock(2)](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/flock.2). Se probó en Linux, incluida una simulación del modo descriptor, pero **no se probó en macOS**: verificar en el equipo Mac antes de confiar en el flujo. No se garantiza el comportamiento en sistemas de archivos de red.
 
 Para instalar desde un checkout del repositorio, compila y empaqueta una vez:
@@ -70,9 +70,9 @@ La carga explícita con `-e` funciona con el archivo ESM `.mjs` del paquete. Añ
 pi -e "$memory_package/integrations/pi-memory.mjs"
 ```
 
-Para mantenerla en cada inicio, configura tu alias o launcher habitual con ese argumento absoluto. Pi 1.5.0 descubre automáticamente extensiones `.ts` y `.js`; esta integración se distribuye como `.mjs`, así que cárgala por ruta explícita (`-e` o `--extension`).
+Para mantenerla en cada inicio, configura tu alias o launcher habitual con ese argumento absoluto. Si el repositorio tiene `flucastr-memory.scope` local, la integración lo resuelve automáticamente. Dentro de un repositorio, un scope de proyecto explícito debe coincidir con la identidad efectiva; fuera de Git se puede proporcionar explícitamente. Pi 1.5.0 descubre automáticamente extensiones `.ts` y `.js`; esta integración se distribuye como `.mjs`, así que cárgala por ruta explícita (`-e` o `--extension`).
 
-Si los clones tienen nombres diferentes, crea un wrapper TypeScript fuera del repositorio, por ejemplo `~/.pi/flucastr-memory.ts`:
+Si necesitas proporcionar un scope explícito, por ejemplo fuera de Git, crea un wrapper TypeScript fuera del repositorio, como `~/.pi/flucastr-memory.ts`:
 
 ```ts
 import { createPiMemoryExtension } from '/absolute/path/to/flucastr-memory-ai/integrations/pi-memory.mjs';
@@ -118,7 +118,7 @@ Usa `--scope` si el directorio no es un Git checkout, si quieres compartir clone
 Referencia para la validación manual de Franco. Por acuerdo del 2026-11-09, Tailscale, instalación en sus equipos y pruebas entre equipos quedan fuera de la aceptación local de este cambio.
 
 1. Comprueba en ambos equipos `node --version`, `git --version`, `mem --help` y que el `MEM_URL` apunte al mismo servidor.
-2. Abre el mismo proyecto Git en Claude Code Mac y Pi WSL; confirma que el scope automático corresponde al nombre de ambas raíces. Repositorios distintos con igual basename comparten scope; para diferenciarlos, configura scopes explícitos distintos.
+2. Abre el mismo proyecto Git en Claude Code Mac y Pi WSL; confirma que ambos usan la misma identidad efectiva. Sin configuración corresponde al nombre de la raíz Git: repositorios distintos con igual basename comparten scope. Para asociar clones de distinto nombre o separar raíces homónimas, configura en cada uno `flucastr-memory.scope` localmente.
 3. Pide a Claude Code que guarde una decisión de prueba no sensible con `mem save`; conserva el ID devuelto.
 4. En Mac y WSL, ejecuta `mem recent --limit 15 --scope <scope>` y confirma el mismo ID.
 5. Inicia una sesión nueva de Pi con la extensión y pregunta «¿Qué decisión corresponde al ID <ID>?». No pegues el texto guardado; registra si la respuesta coincide.
