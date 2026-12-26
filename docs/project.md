@@ -6,7 +6,7 @@ Flucastr.Memory-AI es una memoria central, autoalojada y gobernada para agentes,
 
 ## Repositories and confirmed capabilities
 
-- `.`: único repositorio del proyecto, confirmado por Franco; contiene servidor, clientes, integraciones, pruebas y documentación. Rama base confirmada para la corrección documental MCP y la documentación de migraciones SQLite: `main`.
+- `.`: único repositorio del proyecto, confirmado por Franco; contiene servidor, clientes, integraciones, pruebas y documentación. Rama base confirmada para la corrección documental MCP, la documentación de migraciones SQLite y B9: `main`.
 
 ## Context and important decisions
 
