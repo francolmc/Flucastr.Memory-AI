@@ -27,12 +27,16 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Won't
 
+- [ ] B26.3 Validación formal del primer handoff del hook — alcance fallido; excluida del cierre reducido autorizado, sin declarar validado ese handoff.
+
 ## Done
+
+- [x] B26 Cierre de alcance reducido autorizado: documentos, doctor, pruebas aisladas e integración y activación local comprobados; primer handoff sin validación formal, equivalencia y cobertura total no garantizadas; detalle en `docs/archive/tasks/B26.md`.
 
 - [x] B9 `mem doctor` validado con 107 pruebas y servidor ficticio; guía en `docs/cliente-mem.md`; permisos generales y recorrido real no verificados, este último en B13
 - [x] B25 Propuestas revisables no bloqueantes validadas con 106 pruebas y agentes simulados; contexto en `docs/project.md`; uso real y entre equipos pendiente en B13
-- [x] B24 Revisión segura validada con 41 pruebas aisladas; texto libre no se guarda automáticamente; límites en `docs/tasks/B24.md` y decisión en `docs/project.md`
-- [x] B23 Diseño de autonomía aprobado; sin implementación, detalles en `docs/tasks/B23.md` y decisión central en `docs/project.md`
+- [x] B24 Revisión segura validada con 41 pruebas aisladas; texto libre no se guarda automáticamente; límites en `docs/archive/tasks/B24.md` y decisión en `docs/project.md`
+- [x] B23 Diseño de autonomía aprobado; sin implementación, detalles en `docs/archive/tasks/B23.md` y decisión central en `docs/project.md`
 - [x] B8 Identidad local compartida validada con 22 pruebas focales; decisión en `docs/project.md` y guías; recorrido entre equipos reales pendiente en B13
 - [x] B7 Entorno objetivo y recorrido Mac Claude Code → Pi WSL definidos en `docs/project.md`; instalación y disponibilidad reales pendientes de validación
 - [x] B5 Historia e informes revisados de forma acotada: se conservan en su ubicación y la rama antigua intacta; contenido de informes y referencias en `old/v1/registro/` no revisados
