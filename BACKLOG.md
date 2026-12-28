@@ -4,20 +4,22 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Must
 
-- [ ] B10 Simplificar la instalación segura y repetible del servidor doméstico
+- [ ] B27 Hacer reproducible la preparación aislada de pruebas offline → comprobado desde caché temporal vacía con suite completa y datos ficticios, sin modificar lockfile ni debilitar pruebas
+- [ ] B10 Simplificar la instalación segura y repetible del servidor doméstico → comprobado preparando dos veces en entorno temporal con datos ficticios, validando plantillas y conservando archivos existentes; instalación real no verificada
+  - [ ] B10.1 Preparar y validar la configuración sin sobrescribir archivos ni ejecutar pasos privilegiados → comprobado con pruebas aisladas y plantillas de servicio y backup
+- [ ] B14 Probar la recuperación desde backup en una base aislada
 - [ ] B11 Guiar la conexión inicial de un agente preservando su configuración y secretos
 - [ ] B12 Hacer visible la memoria al inicio sin bloquear al agente ante fallos
 - [ ] B13 Validar el recorrido real entre equipos y sesiones con datos ficticios
-- [ ] B14 Probar la recuperación desde backup en una base aislada
 
 ## Should
 
 - [ ] B15 Definir el modelo de confianza y permisos de agentes y proyectos
-- [ ] B16 Evaluar y, si se aprueba, implementar acceso MCP remoto seguro
+- [ ] B20 Corregir documentación de conexión y límites actuales
 - [ ] B17 Validar y documentar agentes prioritarios uno por uno
 - [ ] B18 Simplificar la distribución e instalación del cliente
 - [ ] B19 Definir copia independiente y alertas de backup
-- [ ] B20 Corregir documentación de conexión y límites actuales
+- [ ] B16 Evaluar y, si se aprueba, implementar acceso MCP remoto seguro
 
 ## Could
 
