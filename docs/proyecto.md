@@ -57,7 +57,7 @@ Confirmadas por Franco al cerrar la revisión documental de la migración. Esta 
 - Aprobación conjunta única y ausencia de aprobaciones intermedias: se descartan; los planes v2 se aprueban uno por uno.
 - Slices limitados a unas 200 líneas y división obligatoria por tamaño: no se trasladan; una partición de alcance requiere decisión de Franco.
 - Formato de tareas, dependencias y nombres de rama Fxx como flujo vigente: quedan solo como historia.
-- STATUS/BACKLOG como coordinadores de ejecución y orden de retomar tareas F02: se sustituyen por los planes de `cambios/`.
+- STATUS/BACKLOG como coordinadores de ejecución y orden de retomar tareas F02: se sustituyeron históricamente por los planes de `cambios/`. El control de trabajo vigente del kit es el `BACKLOG.md` de la raíz; los planes conservan evidencia histórica.
 - Prohibición histórica de crear fichas, gates, runbooks o investigaciones abiertas como regla general: no se traslada; se conserva únicamente el alcance funcional pertinente.
 
 ### Otros descartes
