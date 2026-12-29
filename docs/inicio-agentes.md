@@ -132,8 +132,8 @@ Referencia para la validación manual de Franco. Por acuerdo del 2026-11-09, Tai
 4. En Mac y WSL, ejecuta `mem recent --limit 15 --scope <scope>` y confirma el mismo ID.
 5. Inicia una sesión nueva de Pi con la extensión y pregunta «¿Qué decisión corresponde al ID <ID>?». No pegues el texto guardado; registra si la respuesta coincide.
 
-La integración se ha probado localmente con HTTP/SQLite y con el SDK de Pi; el proveedor del modelo se simula, por lo que estas pruebas no validan su criterio autónomo. La conexión real Mac/WSL, el servidor del host y esta respuesta operativa siguen pendientes de ejecución por Franco. Si `mem search` o `mem propose` falla, el agente continúa el trabajo, no inventa resultados ni afirma que se guardó.
+La integración se ha probado localmente con HTTP/SQLite y con el SDK de Pi; el proveedor del modelo se simula, por lo que estas pruebas no validan su criterio autónomo. B13 documenta también un recorrido real acotado: Claude Code en Mac creó una propuesta ficticia en estado temporal; su JSON se trasladó por chat a estado aislado en WSL; Franco la confirmó allí y Pi real, en sesión nueva, recuperó el recuerdo sin recibir su texto en la pregunta. No fue guardado automático ni confirmación desde Mac y sí hubo una copia intermedia. Esto no valida el criterio autónomo, backup, persistencia tras reinicios ni el hook de arranque de Claude. Si `mem search` o `mem propose` falla, el agente continúa el trabajo, no inventa resultados ni afirma que se guardó.
 
 | Equipo/fecha | Versión de agente y Node | Scope e ID de prueba | Resultado |
 | --- | --- | --- | --- |
-| Mac / WSL | Pendiente | Pendiente | Pendiente de prueba de Franco |
+| Mac / WSL, 2026-12-29 | No consignadas en B13 | No consignados aquí | Recorrido ficticio documentado: propuesta temporal en Mac, traslado JSON por chat, confirmación humana en WSL y recuperación por Pi en sesión nueva. No equivale a guardado automático ni a confirmación desde Mac; hubo copia intermedia. |

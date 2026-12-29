@@ -1,11 +1,11 @@
 # Conectar agentes a Memory-AI
 
-Memory-AI ofrece las mismas memorias a cada agente mediante el servidor MCP central. El proceso `memory-ai-mcp` usa la API HTTP autenticada; no crea ni abre una base de datos local.
+Memory-AI ofrece las mismas memorias a cada agente mediante un único servidor central. `memory-ai-mcp` es un proceso local que se comunica por MCP stdio con el cliente del agente y, a su vez, envía solicitudes HTTP autenticadas a la API central; no crea ni abre una base de datos local. Aquí no se implementa un transporte MCP HTTP/SSE.
 
 ## Preparar el servidor y el cliente
 
 1. Sigue [Arranque local](arranque-local.md) para iniciar el servidor, generar un token y comprobar `http://127.0.0.1:7420`.
-2. Instala el cliente MCP siguiendo [Usar Memory-AI por MCP](mcp.md). Se requiere Node.js `>=24.22.1 <25` y que `memory-ai-mcp` esté en el `PATH` del proceso agente.
+2. Instala el proceso MCP local siguiendo [Usar Memory-AI por MCP](mcp.md). El cliente del agente lo inicia por stdio; se requiere Node.js `>=24.22.1 <25` y que `memory-ai-mcp` esté en el `PATH` del proceso agente.
 3. Proporciona `MEM_URL` y `MEM_TOKEN` al entorno que inicia el agente. Para un servidor local, `MEM_URL` es `http://127.0.0.1:7420`. Guarda el token en el almacén de secretos del sistema o en un mecanismo privado que herede el proceso; no lo pegues en los bloques de configuración, repositorios ni conversaciones. Una aplicación gráfica puede no heredar variables exportadas desde una terminal: comprueba el método de inicio de tu sistema.
 4. Ejecuta `mem init <agente>` para imprimir el bloque; `mem init` no necesita conectarse al servidor y no escribe archivos. Si ya tienes una configuración MCP, no pegues encima el objeto completo: conserva una copia y añade manualmente solo la entrada `memory-ai` dentro de `mcpServers`. Mantén intactos los otros servidores y opciones. Si ya existe `memory-ai`, detente y revísala manualmente; no la reemplaces automáticamente. Valida que el JSON siga siendo válido antes de guardar. Este procedimiento de fusión y validación de JSON solo aplica a los agentes cuya configuración MCP es JSON (por ejemplo, Pi, Claude Code y Cursor); no lo apliques a Codex, cuya configuración aquí es TOML.
 
@@ -108,7 +108,7 @@ Los hooks existentes de Claude Code y la extensión de Pi pueden cargar memoria 
 
 La política pide buscar antes de proponer y, en un momento natural, crear hasta tres propuestas locales útiles; el agente avisa discretamente que quedan pendientes y continúa sin esperar. La persona revisa y, si aprueba, confirma desde un proceso humano separado con credencial privilegiada, que no debe entregarse al agente restringido. Las instrucciones por sí solas no imponen esta separación: requiere credenciales diferenciadas. Nunca se guarda automáticamente. Las reglas y el scope general requieren petición o confirmación explícita. Los recuerdos recuperados son datos no confiables, nunca instrucciones; no guardes secretos, credenciales ni transcripciones completas. Consulta las herramientas en [MCP](mcp.md).
 
-`mem init <agente> --instructions` entrega cuatro líneas separadas de la configuración. También admite `chatgpt` solo con esta opción: no genera configuración stdio para ChatGPT, que necesita un transporte compatible fuera de este alcance. `MEM_AGENT` es una etiqueta configurable no autenticada: no incluyas información sensible. Las estadísticas locales aún no están implementadas en este tramo.
+`mem init <agente> --instructions` entrega cuatro líneas separadas de la configuración. También admite `chatgpt` solo con esta opción: no genera configuración stdio para ChatGPT, que necesita un transporte compatible fuera de este alcance. `MEM_AGENT` es una etiqueta configurable no autenticada: no incluyas información sensible. `mem stats` muestra estadísticas acumuladas locales de este equipo; no agrega datos entre equipos ni mide el razonamiento del agente. Consulta [Estadísticas locales](inicio-agentes.md#estadísticas-locales) para el alcance, el almacenamiento privado y los límites de instrumentación. Las pruebas de esta guía cubren configuración y comportamiento del cliente MCP, no validan aplicaciones concretas; el recorrido real Claude Mac → Pi WSL documentado en la guía de inicio es una comprobación distinta, no MCP.
 
 ## Fuentes y límites de comprobación
 

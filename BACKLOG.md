@@ -6,7 +6,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Should
 
-- [ ] B20 Corregir documentación de conexión y límites actuales
 - [ ] B17 Validar y documentar agentes prioritarios uno por uno
 - [ ] B18 Simplificar la distribución e instalación del cliente
 - [ ] B19 Definir copia independiente y alertas de backup
@@ -23,6 +22,8 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 - [ ] B26.3 Validación formal del primer handoff del hook — alcance fallido; excluida del cierre reducido autorizado, sin declarar validado ese handoff.
 
 ## Done
+
+- [x] B20 Conexión, estadísticas y límites de evidencia corregidos y contrastados con código y registros; prueba documental 7/7, sin nueva validación real. Contexto conservado en las guías y README.
 
 - [x] B15 Matriz de confianza y permisos y alcance Git contrastados con código y 10 pruebas ficticias; seguridad real no validada. Contexto preservado en `docs/confianza-permisos.md`.
 
