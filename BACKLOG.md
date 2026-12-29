@@ -6,7 +6,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Should
 
-- [ ] B15 Definir el modelo de confianza y permisos de agentes y proyectos
 - [ ] B20 Corregir documentación de conexión y límites actuales
 - [ ] B17 Validar y documentar agentes prioritarios uno por uno
 - [ ] B18 Simplificar la distribución e instalación del cliente
@@ -24,6 +23,8 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 - [ ] B26.3 Validación formal del primer handoff del hook — alcance fallido; excluida del cierre reducido autorizado, sin declarar validado ese handoff.
 
 ## Done
+
+- [x] B15 Matriz de confianza y permisos y alcance Git contrastados con código y 10 pruebas ficticias; seguridad real no validada. Contexto preservado en `docs/confianza-permisos.md`.
 
 - [x] B13 Claude real en Mac propuso dato ficticio, Franco lo confirmó en WSL y Pi real lo recuperó sin pegarlo en la sesión; hubo copia intermedia y ajustes de sandbox. Backup, reinicios y hook Claude sin verificar; contexto en `docs/project.md` y fricción en `docs/memory.md`.
 
