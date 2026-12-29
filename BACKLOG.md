@@ -4,7 +4,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Must
 
-- [ ] B11 Guiar la conexión inicial de un agente preservando su configuración y secretos
 - [ ] B12 Hacer visible la memoria al inicio sin bloquear al agente ante fallos
 - [ ] B13 Validar el recorrido real entre equipos y sesiones con datos ficticios
 
@@ -28,6 +27,8 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 - [ ] B26.3 Validación formal del primer handoff del hook — alcance fallido; excluida del cierre reducido autorizado, sin declarar validado ese handoff.
 
 ## Done
+
+- [x] B11 Guías manuales Claude Code y Pi y pruebas con datos ficticios validadas; aplicaciones reales y recorrido entre equipos sin verificar (B13). Contexto conservado en `docs/conectar-agentes.md`.
 
 - [x] B14 Backup restaurado y buscado mediante servidor aislado, fuente y copia intactas; guía y suite validadas con datos ficticios. Host real no verificado; contexto en `docs/operacion-wsl.md`.
 

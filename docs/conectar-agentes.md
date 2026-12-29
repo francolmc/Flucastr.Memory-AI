@@ -7,13 +7,17 @@ Memory-AI ofrece las mismas memorias a cada agente mediante el servidor MCP cent
 1. Sigue [Arranque local](arranque-local.md) para iniciar el servidor, generar un token y comprobar `http://127.0.0.1:7420`.
 2. Instala el cliente MCP siguiendo [Usar Memory-AI por MCP](mcp.md). Se requiere Node.js `>=24.22.1 <25` y que `memory-ai-mcp` esté en el `PATH` del proceso agente.
 3. Proporciona `MEM_URL` y `MEM_TOKEN` al entorno que inicia el agente. Para un servidor local, `MEM_URL` es `http://127.0.0.1:7420`. Guarda el token en el almacén de secretos del sistema o en un mecanismo privado que herede el proceso; no lo pegues en los bloques de configuración, repositorios ni conversaciones. Una aplicación gráfica puede no heredar variables exportadas desde una terminal: comprueba el método de inicio de tu sistema.
-4. Ejecuta `mem init <agente>` para imprimir el bloque y pégalo en la configuración indicada abajo. `mem init` no necesita conectarse al servidor y no escribe archivos.
+4. Ejecuta `mem init <agente>` para imprimir el bloque; `mem init` no necesita conectarse al servidor y no escribe archivos. Si ya tienes una configuración MCP, no pegues encima el objeto completo: conserva una copia y añade manualmente solo la entrada `memory-ai` dentro de `mcpServers`. Mantén intactos los otros servidores y opciones. Si ya existe `memory-ai`, detente y revísala manualmente; no la reemplaces automáticamente. Valida que el JSON siga siendo válido antes de guardar. Este procedimiento de fusión y validación de JSON solo aplica a los agentes cuya configuración MCP es JSON (por ejemplo, Pi, Claude Code y Cursor); no lo apliques a Codex, cuya configuración aquí es TOML.
+
+Mantén `MEM_URL` y `MEM_TOKEN` en variables privadas disponibles para el proceso que inicia el agente; nunca sustituyas los marcadores por secretos en el archivo de configuración. `mem doctor` puede comprobar la configuración y autenticación desde un entorno que herede esas variables, pero no verifica que la aplicación agente las herede ni demuestra compatibilidad completa. Consulta [Cliente remoto `mem`](cliente-mem.md) para los límites y códigos de salida.
 
 Ejemplo de comandos: `mem init claude-code`, `mem init cursor`, `mem init codex`, `mem init pi` o `mem init claude-desktop`.
 
 ## Claude Code
 
-Pega la salida de `mem init claude-code` en `.mcp.json` del proyecto o en la configuración MCP de usuario de Claude Code:
+Ejecuta `mem init claude-code` y copia solo su entrada `memory-ai` al objeto `mcpServers` de `.mcp.json` del proyecto o de la configuración MCP de usuario de Claude Code. Usa el procedimiento común de arriba para preservar toda configuración existente; si la clave `memory-ai` ya existe, revísala en vez de sobrescribirla.
+
+Ejemplo de entrada producida (no es un archivo completo si ya tienes otras entradas):
 
 ```json
 {
@@ -27,7 +31,7 @@ Pega la salida de `mem init claude-code` en `.mcp.json` del proyecto o en la con
 }
 ```
 
-Claude Code documenta expansión `${VAR}` en la configuración MCP, incluidos los campos `env`. Si una variable no está definida, avisa y deja el marcador sin resolver. Fuente: [Claude Code: Connect to tools with MCP](https://code.claude.com/docs/en/mcp). Documentación consultada el 2026-11-16; no se probó una instalación de Claude Code en este entorno.
+Proporciona `MEM_URL` y `MEM_TOKEN` al proceso que inicia Claude Code mediante el mecanismo privado de tu sistema; no pegues valores secretos en el JSON, terminal compartida, repositorios ni conversaciones. Claude Code documenta expansión `${VAR}` en los campos `env`; si una variable no está definida, avisa y deja el marcador sin resolver. Fuente: [Claude Code: Connect to tools with MCP](https://code.claude.com/docs/en/mcp). Documentación consultada el 2026-11-16; no se probó una instalación de Claude Code ni la expansión en una instalación real. Ejecuta `mem doctor` desde un entorno donde estén disponibles las variables para comprobar configuración, conexión y autenticación mediante una lectura de solo consulta. Un resultado satisfactorio no demuestra permisos generales, funcionamiento de Claude Code ni que su proceso gráfico herede las variables; consulta [Cliente remoto `mem`](cliente-mem.md) para límites y códigos de salida.
 
 ## Cursor
 
