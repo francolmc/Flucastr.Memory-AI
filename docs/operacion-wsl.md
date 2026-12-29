@@ -25,36 +25,41 @@ MEM_BACKUP_DIR="$MEM_HOME/.mem/backups"
 install -d -m 700 "$MEM_HOME/.mem" "$MEM_BACKUP_DIR"
 ```
 
-Guarda el token en `$MEM_HOME/.mem/token` usando el canal privado y protege el archivo:
+Crea el archivo de token solo si aún no existe; el modo noclobber evita truncar un token existente. Edita el archivo usando el canal privado y protege sus permisos:
 
 ```sh
-${EDITOR:-nano} "$MEM_HOME/.mem/token"
+( set -o noclobber; : > "$MEM_HOME/.mem/token" ) || { echo 'El token ya existe; no se modificó.' >&2; exit 1; }
 chmod 600 "$MEM_HOME/.mem/token"
+${EDITOR:-nano} "$MEM_HOME/.mem/token"
 ```
 
 No copies el token aquí ni lo incluyas en las unidades. `mem serve` lo lee de ese archivo por medio de `HOME`.
 
 ## Revisar e instalar las plantillas
 
-Crea copias editables y reemplaza cada marcador por los valores anteriores. Comprueba que no queda ningún `@MEM_...@` antes de instalar.
+Genera ambas copias revisables en un directorio existente y vacío. El preparador exige valores explícitos, valida caracteres y crea cada destino exclusivamente; nunca instala ni ejecuta los archivos. Si alguno ya existe, corrige el conflicto manualmente sin sobrescribirlo.
 
 ```sh
-cp "$MEM_REPO/ops/flucastr-memory.service.in" /tmp/flucastr-memory.service
-cp "$MEM_REPO/ops/flucastr-memory.cron.in" /tmp/flucastr-memory.cron
-${EDITOR:-nano} /tmp/flucastr-memory.service /tmp/flucastr-memory.cron
-grep -n '@MEM_' /tmp/flucastr-memory.service /tmp/flucastr-memory.cron
+PREP_DIR="$HOME/.mem/server-config"
+install -d -m 700 "$PREP_DIR"
+node "$MEM_REPO/scripts/prepare-server.mjs" --out "$PREP_DIR" --user "$MEM_USER" --home "$MEM_HOME" --repo "$MEM_REPO" --node "$MEM_NODE" --db "$MEM_DB" --backup-dir "$MEM_BACKUP_DIR"
+SERVICE="$PREP_DIR/flucastr-memory.service"
+CRON="$PREP_DIR/flucastr-memory.cron"
+grep -n '@MEM_' "$SERVICE" "$CRON"
+${EDITOR:-nano} "$SERVICE" "$CRON"
+grep -n '@MEM_' "$SERVICE" "$CRON"
 ```
 
-La última orden no debe mostrar resultados. Revisa que `MEM_USER` sea tu usuario sin privilegios, las rutas sean absolutas, el servicio use `/usr/local/bin/node` (o el resultado de `command -v node`), y cron use el mismo checkout, DB y destino. La plantilla programa el backup a las 03:00, hora local de la distribución.
+Las dos órdenes `grep` no deben mostrar resultados. Revisa que el usuario no tenga privilegios, las rutas sean absolutas, el servicio use el resultado de `command -v node` y cron use el mismo checkout, DB y destino. El preparador requiere que `MEM_REPO` no contenga espacios; `MEM_HOME`, `MEM_DB`, `MEM_BACKUP_DIR` y `MEM_NODE` admiten espacios. La plantilla programa el backup a las 03:00, hora local de la distribución. La generación no valida este host ni sustituye la revisión manual.
 
 Las rutas de `MEM_HOME`, `MEM_DB`, `MEM_BACKUP_DIR` y `MEM_NODE` admiten espacios. Para esta entrega y su validación, mantén `MEM_REPO` como ruta absoluta sin espacios. Para todas las rutas, limita los componentes a letras, números, punto, guion bajo, guion y espacios; no uses apóstrofos, comillas, barras invertidas ni saltos de línea. El usuario debe ser un nombre simple sin espacios. La prueba automatizada valida la unidad y ejecuta el servicio con `HOME` y `MEM_DB` con espacios, además de correr cron hacia un destino con espacios.
 
 Valida la unidad y luego instálala:
 
 ```sh
-systemd-analyze verify /tmp/flucastr-memory.service
-sudo install -o root -g root -m 644 /tmp/flucastr-memory.service /etc/systemd/system/flucastr-memory.service
-sudo install -o root -g root -m 644 /tmp/flucastr-memory.cron /etc/cron.d/flucastr-memory
+systemd-analyze verify "$SERVICE"
+sudo install -o root -g root -m 644 "$SERVICE" /etc/systemd/system/flucastr-memory.service
+sudo install -o root -g root -m 644 "$CRON" /etc/cron.d/flucastr-memory
 sudo systemctl daemon-reload
 sudo systemctl enable --now flucastr-memory.service
 sudo systemctl status flucastr-memory.service --no-pager

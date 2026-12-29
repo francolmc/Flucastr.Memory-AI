@@ -22,9 +22,10 @@ Si el nombre del archivo `.tgz` que muestra `npm pack` difiere, usa ese nombre e
 En una terminal dedicada al servidor, crea un token aleatorio local con permisos restringidos. El comando no imprime su contenido:
 
 ```sh
+set -e
 mkdir -p "$HOME/.mem"
 chmod 700 "$HOME/.mem"
-node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { writeFileSync } from "node:fs"; writeFileSync(`${process.env.HOME}/.mem/token`, randomBytes(32).toString("hex") + "\n", { mode: 0o600 })'
+node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { openSync, closeSync, writeFileSync } from "node:fs"; const path = `${process.env.HOME}/.mem/token`; let fd; try { fd = openSync(path, "wx", 0o600); writeFileSync(fd, randomBytes(32).toString("hex") + "\n"); } catch (error) { console.error(error?.code === "EEXIST" ? "Token ya existente; no se modificó." : "No se pudo crear el token."); process.exitCode = 1; } finally { if (fd !== undefined) closeSync(fd); }'
 chmod 600 "$HOME/.mem/token"
 MEM_TOKEN="$(cat "$HOME/.mem/token")" mem serve
 ```

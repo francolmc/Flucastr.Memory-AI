@@ -17,7 +17,8 @@ Memoria central SQLite/FTS5 para agentes; TypeScript ESM, Node.js >=24.22.1 <25 
 ## Comandos
 - Instalar: `npm ci`; compilar: `npm run build`; CLI local: `npm run cli -- --help`; cliente: `mem --help` (Git para scope automático).
 - `mem init <agente>` imprime configuración; `MEM_USER_NAME` personaliza la política, por defecto «el usuario».
-- Pruebas: `npm test` requiere sqlite3/FTS5, flock y systemd-analyze. `npm run verify` es parcial.
+Pruebas: `npm test`
+- Requiere sqlite3/FTS5, flock y systemd-analyze. `npm run verify` es parcial.
 - `./verify` verifica desde cero con Docker Engine/Compose; `VERIFY_RAPIDO=1` permite caché. Modo remoto: `VERIFY_TARGET=<url> MEM_TOKEN=<token> ./verify` es solo lectura salvo `VERIFY_PERMITIR_ESCRITURA=1`, que guarda y elimina un registro. Ver `cambios/hechos/verify/plan.md`.
 - Servidor activo: `node scripts/smoke.mjs` con `MEM_URL` y `MEM_TOKEN`; ver `docs/arranque-local.md`.
 
