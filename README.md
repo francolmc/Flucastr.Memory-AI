@@ -92,7 +92,7 @@ Para ejecución persistente, acceso HTTPS privado mediante Tailscale, servicio s
 
 Desde el checkout, ejecuta `./verify` para instalar desde lock en Docker, compilar, ejecutar la suite y recorrer servidor/SQLite aislados. Requiere Docker Engine y Compose operativos. `VERIFY_RAPIDO=1 ./verify` permite caché. Para un servidor remoto, el modo `VERIFY_TARGET='<url>' ./verify` (con `MEM_TOKEN` ya exportado de forma privada) es de solo lectura por defecto; consulta [Operación WSL](docs/operacion-wsl.md#comprobaciones-del-host) antes de habilitar la opción de escritura.
 
-Las pruebas locales usan un proveedor de agente simulado: validan el cliente, HTTP, SQLite y las integraciones, pero no el criterio de un modelo comercial ni la conexión real Mac→WSL. La instalación en los equipos y la comprobación distribuida quedan a cargo de Franco.
+Las pruebas locales usan un proveedor de agente simulado: validan el cliente, HTTP, SQLite y las integraciones, pero no el criterio de un modelo comercial ni la conexión real Mac→WSL. Además, B13 registra un recorrido real con datos ficticios: Claude Code en Mac creó una propuesta temporal, su JSON se trasladó por chat a un estado aislado en WSL, Franco la confirmó allí y Pi real la recuperó en una sesión nueva sin recibir el texto en la pregunta. No fue guardado automático ni confirmación desde Mac, e incluyó una copia intermedia; no valida autonomía, hook de Claude, backup ni persistencia tras reinicios. Los detalles y límites están en [Recorrido Mac → Pi WSL](docs/inicio-agentes.md#recorrido-mac--pi-wsl).
 
 ## Componentes y límites
 
