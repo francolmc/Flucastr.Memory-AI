@@ -15,9 +15,15 @@ async function main() {
       if (args.length !== 2 || args[0] !== '--scope' || !args[1]) return;
       scope = args[1];
     }
-    const context = await loadRecentContext({ cwd: input.cwd, scope, env: { ...process.env, MEM_AGENT: process.env.MEM_AGENT || 'claude-code' } });
+    const { status, context } = await loadRecentContext({ cwd: input.cwd, scope, env: { ...process.env, MEM_AGENT: process.env.MEM_AGENT || 'claude-code' } });
     const additionalContext = [renderMemoryPolicy({ cwd: input.cwd, scope }), context].filter(Boolean).join('\n\n');
+    const systemMessage = {
+      loaded: 'Memoria: cargada',
+      empty: 'Memoria: sin recuerdos',
+      unavailable: 'Memoria: no disponible',
+    }[status];
     process.stdout.write(`${JSON.stringify({
+      systemMessage,
       hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext },
     })}\n`);
   } catch {

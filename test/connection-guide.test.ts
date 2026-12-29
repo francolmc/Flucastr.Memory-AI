@@ -85,6 +85,32 @@ test('Pi init output and manual merge never serialize the environment token', as
   }
 });
 
+test('startup guide documents exact memory statuses and limits without claiming silent failures', () => {
+  const guide = readFileSync(join(process.cwd(), 'docs/inicio-agentes.md'), 'utf8');
+  for (const message of ['Memoria: cargada', 'Memoria: sin recuerdos', 'Memoria: no disponible']) {
+    assert.ok(guide.includes(`\`${message}\``));
+  }
+  assert.match(guide, /límite de 2 segundos/);
+  assert.match(guide, /el inicio continúa/);
+  assert.match(guide, /no garantiza que la aplicación los haya mostrado/);
+  assert.match(guide, /no indica error/);
+  assert.match(guide, /no se ha validado/);
+  assert.match(guide, /no significa que todos los fallos sean completamente silenciosos/);
+  assert.match(guide, /systemMessage/);
+  assert.match(guide, /Pi intenta mostrar una notificación cuando su UI lo admite/);
+});
+
+test('connection guide is consistent with startup status behavior', () => {
+  const guide = readFileSync(join(process.cwd(), 'docs/conectar-agentes.md'), 'utf8');
+  for (const message of ['Memoria: cargada', 'Memoria: sin recuerdos', 'Memoria: no disponible']) {
+    assert.ok(guide.includes(`\`${message}\``));
+  }
+  assert.match(guide, /El inicio continúa aunque la consulta falle/);
+  assert.match(guide, /límite de 2 segundos/);
+  assert.match(guide, /no prueban que se hayan mostrado recuerdos/);
+  assert.match(guide, /La visibilidad en aplicaciones reales no se ha validado/);
+});
+
 test('shared JSON merge guidance excludes Codex TOML and retains safety guidance', () => {
   const guide = readFileSync(join(process.cwd(), 'docs/conectar-agentes.md'), 'utf8');
   assert.match(guide, /solo aplica a los agentes cuya configuración MCP es JSON/);

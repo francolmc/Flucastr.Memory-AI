@@ -1,6 +1,14 @@
 # Inicio de Claude Code y Pi
 
-Las integraciones consultan `mem context` al iniciar y entregan contexto acotado no confiable. Durante el trabajo, buscan y proponen hechos consolidados; esperan confirmación explícita antes de guardar y nunca guardan automáticamente. Las consultas de inicio fallan en silencio si falta configuración, Git, el cliente o el servidor; el proceso de `mem` tiene un límite de 2 segundos. Un fallo no se presenta como éxito. `mem init <agente> --instructions` ofrece instrucciones breves por separado; consulta [formatos y límites](conectar-agentes.md).
+Las integraciones consultan `mem context` al iniciar y entregan contexto acotado no confiable; el inicio continúa aunque la consulta falle o la interfaz no pueda mostrar el aviso. La consulta de inicio tiene un límite de 2 segundos. El aviso solo expresa el estado de la consulta: no confirma que se hayan mostrado recuerdos, y un resultado vacío no es un error. Claude Code emite un `systemMessage` en el JSON del hook; que la aplicación lo presente depende de ella. Pi intenta mostrar una notificación cuando su UI lo admite. La visibilidad en aplicaciones reales no se ha validado. El aviso no incluye detalles internos del fallo, pero eso no significa que todos los fallos sean completamente silenciosos.
+
+Los tres mensajes son:
+
+- `Memoria: cargada` — la consulta devolvió recuerdos; no garantiza que la aplicación los haya mostrado.
+- `Memoria: sin recuerdos` — la consulta tuvo éxito, pero no devolvió recuerdos; no indica error.
+- `Memoria: no disponible` — la consulta no pudo completarse o su respuesta no era utilizable; el agente continúa sin contexto recuperado.
+
+Durante el trabajo, buscan y proponen hechos consolidados; esperan confirmación explícita antes de guardar y nunca guardan automáticamente. `mem init <agente> --instructions` ofrece instrucciones breves por separado; consulta [formatos y límites](conectar-agentes.md).
 
 ## Requisitos y configuración común
 
