@@ -4,7 +4,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Must
 
-- [ ] B14 Probar la recuperación desde backup en una base aislada
 - [ ] B11 Guiar la conexión inicial de un agente preservando su configuración y secretos
 - [ ] B12 Hacer visible la memoria al inicio sin bloquear al agente ante fallos
 - [ ] B13 Validar el recorrido real entre equipos y sesiones con datos ficticios
@@ -30,6 +29,8 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Done
 
+- [x] B14 Backup restaurado y buscado mediante servidor aislado, fuente y copia intactas; guía y suite validadas con datos ficticios. Host real no verificado; contexto en `docs/operacion-wsl.md`.
+
 - [x] B10 Preparación de servicio y backup validada con datos ficticios y 110 pruebas, sin sobrescribir; instalación real no verificada. Franco aceptó cierre sin mutaciones; primer handoff sin aceptación formal. Fricción conservada en `docs/memory.md`.
 
 - [x] B27 Preparación aislada documentada en `docs/pruebas-offline.md` y validada desde caché vacía con 107 pruebas; requiere registro npm, no garantiza suite totalmente offline ni uso real; sin contexto adicional que preservar.
@@ -37,14 +38,3 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 - [x] B26 Cierre de alcance reducido autorizado: documentos, doctor, pruebas aisladas e integración y activación local comprobados; primer handoff sin validación formal, equivalencia y cobertura total no garantizadas; detalle en `docs/archive/tasks/B26.md`.
 
 - [x] B9 `mem doctor` validado con 107 pruebas y servidor ficticio; guía en `docs/cliente-mem.md`; permisos generales y recorrido real no verificados, este último en B13
-- [x] B25 Propuestas revisables no bloqueantes validadas con 106 pruebas y agentes simulados; contexto en `docs/project.md`; uso real y entre equipos pendiente en B13
-- [x] B24 Revisión segura validada con 41 pruebas aisladas; texto libre no se guarda automáticamente; límites en `docs/archive/tasks/B24.md` y decisión en `docs/project.md`
-- [x] B23 Diseño de autonomía aprobado; sin implementación, detalles en `docs/archive/tasks/B23.md` y decisión central en `docs/project.md`
-- [x] B8 Identidad local compartida validada con 22 pruebas focales; decisión en `docs/project.md` y guías; recorrido entre equipos reales pendiente en B13
-- [x] B7 Entorno objetivo y recorrido Mac Claude Code → Pi WSL definidos en `docs/project.md`; instalación y disponibilidad reales pendientes de validación
-- [x] B5 Historia e informes revisados de forma acotada: se conservan en su ubicación y la rama antigua intacta; contenido de informes y referencias en `old/v1/registro/` no revisados
-- [x] B6 Migraciones SQLite documentadas y contrastadas con código y pruebas existentes; host y ejecución de pruebas no verificados; contexto conservado en `docs/proyecto.md`
-- [x] B4 Revisados los planes: arquitectura integrada con estado histórico discrepante; documentación parcial y evidencia en rama no integrada; informes y cambios de estado pendientes de decisión
-- [x] B3 Documentación MCP corregida y contrastada con código y guías; sin prueba nueva de producto; contexto conservado en `docs/proyecto.md`
-- [x] B2 `AGENTS.md` reducido a 2.973 bytes y MCP actualizado a seis herramientas; reglas esenciales conservadas; doctor documental sin hallazgos
-- [x] B1 Contexto del kit creado y revisado en `docs/project.md`; `docs/proyecto.md` y referencias conservados; base pendiente de confirmación

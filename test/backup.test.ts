@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, writeFile, readFile, readdir, lstat, rm, access, symlink } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, readdir, lstat, rm, access, symlink, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
 import { openMemory } from '../src/memory.js';
@@ -189,6 +189,45 @@ test('retention keeps newest seven exact-pattern regular copies and leaves unrel
     assert.equal(mutatedCount, 8);
     assert.throws(() => assert.equal(mutatedCount, 7, 'A3 exact retention'), /A3 exact retention/);
   } finally { await rm(f.dir, { recursive: true, force: true }); }
+});
+
+test('closed backup restores to an isolated database and serves authenticated search', async () => {
+  await requireSqlite();
+  const f = await fixture();
+  const restored = join(f.dir, 'isolated-restore.sqlite');
+  let server: Awaited<ReturnType<typeof startMemServer>> | undefined;
+  try {
+    const backupResult = runBackup(f.db, f.destination);
+    assert.equal(backupResult.status, 0, backupResult.stderr);
+    const backup = backupResult.stdout.trim();
+    assert.ok(backup.startsWith(`${f.destination}/`));
+    const sourceHash = createHash('sha256').update(await readFile(f.db)).digest('hex');
+    const backupHash = createHash('sha256').update(await readFile(backup)).digest('hex');
+
+    await assert.rejects(access(restored));
+    await copyFile(backup, restored, 1);
+    const integrity = spawnSync(sqlite, ['-readonly', '-batch', '-noheader', restored, 'PRAGMA integrity_check;'], { encoding: 'utf8' });
+    assert.equal(integrity.status, 0, integrity.stderr);
+    assert.equal(integrity.stdout.trim(), 'ok');
+
+    server = await startMemServer(restored, f.dir);
+    const response = await fetch(`${server.origin}/v1/search`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ scope: 'project:backup-test', query: 'preserved searchable backup marker' }),
+    });
+    assert.equal(response.status, 200);
+    const result = await response.json() as { memories: Array<{ id: string; text: string }> };
+    assert.ok(result.memories.some(memory => memory.id === 'seed-memory' && memory.text.includes('preserved searchable backup marker')));
+
+    await server.close();
+    server = undefined;
+    assert.equal(createHash('sha256').update(await readFile(f.db)).digest('hex'), sourceHash);
+    assert.equal(createHash('sha256').update(await readFile(backup)).digest('hex'), backupHash);
+  } finally {
+    if (server) await server.close();
+    await rm(f.dir, { recursive: true, force: true });
+  }
 });
 
 test('overlapping backup fails without changing copies; TERM cleans its own temporary', async () => {

@@ -78,6 +78,18 @@ sqlite3 -readonly "$BACKUP" 'PRAGMA integrity_check;'
 
 La salida de integridad de la copia elegida debe ser `ok`. El cron conserva las siete copias verificadas más recientes. Si el host no ejecutó una copia, comprueba que WSL estaba iniciado a las 03:00 y revisa `sudo journalctl -u cron.service -n 50 --no-pager`.
 
+### Repetir restauración aislada con datos ficticios
+
+Desde la raíz del checkout compilable, con sus dependencias instaladas y `sqlite3` disponible, ejecuta la prueba automatizada:
+
+```sh
+npm run build && node --test --test-name-pattern='closed backup restores to an isolated database' dist/test/backup.test.js
+```
+
+La prueba crea una base fuente ficticia con una memoria de marcador, genera un backup temporal y lo copia a una ruta de base nueva (que debe no existir). Comprueba `PRAGMA integrity_check`, arranca `mem serve` únicamente en `127.0.0.1` con un token ficticio y verifica una búsqueda autenticada del marcador. Compara los hashes de la fuente y del backup antes y después de servir la copia, y limpia los temporales al terminar.
+
+Esta comprobación automatizada usa temporales y datos ficticios: no toca ni valida la base, el servicio ni la instalación reales de este host. No copies el resultado sobre una base activa ni sobrescribas una base existente.
+
 ## Habilitar acceso privado con Tailscale
 
 En el mismo WSL, revisa primero la configuración existente:
