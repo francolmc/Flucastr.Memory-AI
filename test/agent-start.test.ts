@@ -106,6 +106,7 @@ test('Claude SessionStart injects bounded recent project and general records', a
     chmodSync(join(path, 'mem'), 0o755);
     const result = await runHook({ cwd: nested, path, env: { MEM_URL: `http://127.0.0.1:${server.address.port}`, MEM_TOKEN: token, MEM_USER_NAME: 'Persona de prueba' } });
     const payload = JSON.parse(result.stdout);
+    assert.equal(payload.systemMessage, 'Memoria: cargada');
     assert.equal(payload.hookSpecificOutput.hookEventName, 'SessionStart');
     const context = payload.hookSpecificOutput.additionalContext as string;
     assert.match(context, /Política de memoria del proyecto:/);
@@ -171,18 +172,23 @@ test('Claude SessionStart always delivers policy while memory failures stay sile
   const fake = join(path, 'mem');
   const writeFake = (body: string) => { writeFileSync(fake, `#!/usr/bin/env node\n${body}\n`); chmodSync(fake, 0o755); };
   try {
-    writeFake("process.stdout.write('{\\\"memories\\\":[]}');");
+    writeFake("process.stdout.write('{\\\"warning\\\":\\\"UNTRUSTED MEMORY DATA\\\",\\\"memories\\\":[]}');");
     const empty = await runHook({ cwd: dir, path, scope: 'general' });
+    assert.equal(JSON.parse(empty.stdout).systemMessage, 'Memoria: sin recuerdos');
     assert.match(contextFrom(empty), /Política de memoria del proyecto:/);
     assert.doesNotMatch(contextFrom(empty), /Memorias previas recuperadas/);
     writeFake("process.stdout.write('not-json');");
     const invalid = await runHook({ cwd: dir, path, scope: 'general' });
+    assert.equal(JSON.parse(invalid.stdout).systemMessage, 'Memoria: no disponible');
     assert.match(contextFrom(invalid), /Política de memoria del proyecto:/);
     writeFake('setInterval(() => {}, 1000);');
     const start = Date.now();
-    assert.match(contextFrom(await runHook({ cwd: dir, path, scope: 'general' })), /Política de memoria del proyecto:/);
+    const timedOut = await runHook({ cwd: dir, path, scope: 'general' });
+    assert.equal(JSON.parse(timedOut.stdout).systemMessage, 'Memoria: no disponible');
+    assert.match(contextFrom(timedOut), /Política de memoria del proyecto:/);
     assert.ok(Date.now() - start <= 3000, `timed out after ${Date.now() - start}ms`);
     const absent = await runHook({ cwd: dir, scope: 'general', env: { PATH: '' } });
+    assert.equal(JSON.parse(absent.stdout).systemMessage, 'Memoria: no disponible');
     assert.match(contextFrom(absent), /Política de memoria del proyecto:/);
     assert.equal(absent.stderr, '');
     const malformed = await runWithInput(process.execPath, [hook], { cwd: dir, env: { PATH: process.env.PATH, HOME: dir }, input: '{' });

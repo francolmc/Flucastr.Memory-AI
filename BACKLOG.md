@@ -4,7 +4,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Must
 
-- [ ] B12 Hacer visible la memoria al inicio sin bloquear al agente ante fallos
 - [ ] B13 Validar el recorrido real entre equipos y sesiones con datos ficticios
 
 ## Should
@@ -27,6 +26,8 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 - [ ] B26.3 Validación formal del primer handoff del hook — alcance fallido; excluida del cierre reducido autorizado, sin declarar validado ese handoff.
 
 ## Done
+
+- [x] B12 Avisos de estado Claude/Pi y continuidad ante fallos validados localmente con datos ficticios; visualización real no verificada. Contexto en `docs/inicio-agentes.md`; fricción de mutación en `docs/memory.md`.
 
 - [x] B11 Guías manuales Claude Code y Pi y pruebas con datos ficticios validadas; aplicaciones reales y recorrido entre equipos sin verificar (B13). Contexto conservado en `docs/conectar-agentes.md`.
 

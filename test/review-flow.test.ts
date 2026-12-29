@@ -40,7 +40,9 @@ test('Claude real SessionStart policy drives isolated local proposal and human r
     server=await startServe(['--port','0'],{...common,MEM_DB:join(root,'memory.sqlite'),MEM_TOKEN:admin,MEM_RESTRICTED_TOKEN:agent,MEM_RESTRICTED_SCOPE:'project:b25c-claude',MEM_RESTRICTED_AUTONOMY:'true'},root);
     const url=`http://127.0.0.1:${server.address.port}`;
     const hook=await runHook(project,{...common,MEM_URL:url,MEM_TOKEN:agent});
-    const policy=(JSON.parse(hook.stdout) as {hookSpecificOutput:{additionalContext:string}}).hookSpecificOutput.additionalContext;
+    const hookPayload=JSON.parse(hook.stdout) as {systemMessage:string;hookSpecificOutput:{additionalContext:string}};
+    assert.equal(hookPayload.systemMessage,'Memoria: no disponible');
+    const policy=hookPayload.hookSpecificOutput.additionalContext;
     assert.match(policy,/propuestas locales/); assert.match(policy,/Continúa sin esperar respuesta/); assert.match(policy,/proceso humano separado con autorización privilegiada/); assert.match(policy,/No solicites, recibas ni uses el token privilegiado/);
     // Deterministic simulated agent acts only after checking the real hook's policy.
     assert.equal(process.env.MEM_TOKEN,undefined);
@@ -101,7 +103,9 @@ test('both integrations return promptly and permit local proposal when server is
   try {
     const started=Date.now();
     const hook=await runHook(project,{...common,MEM_URL:'http://127.0.0.1:1',MEM_TOKEN:agent});
-    const claudePolicy=(JSON.parse(hook.stdout) as {hookSpecificOutput:{additionalContext:string}}).hookSpecificOutput.additionalContext;
+    const hookPayload=JSON.parse(hook.stdout) as {systemMessage:string;hookSpecificOutput:{additionalContext:string}};
+    assert.equal(hookPayload.systemMessage,'Memoria: no disponible');
+    const claudePolicy=hookPayload.hookSpecificOutput.additionalContext;
     assert.match(claudePolicy,/Continúa sin esperar respuesta/);
     const {createPiMemoryExtension}=await import(piModule); const handlers=new Map<string,(...args:any[])=>unknown>();
     createPiMemoryExtension({env:{...common,MEM_URL:'http://127.0.0.1:1',MEM_TOKEN:agent}})({on:(name:string,fn:(...args:any[])=>unknown)=>handlers.set(name,fn)} as any);
