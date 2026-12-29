@@ -4,9 +4,6 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 
 ## Must
 
-- [ ] B27 Hacer reproducible la preparación aislada de pruebas offline → comprobado desde caché temporal vacía con suite completa y datos ficticios, sin modificar lockfile ni debilitar pruebas
-- [ ] B10 Simplificar la instalación segura y repetible del servidor doméstico → comprobado preparando dos veces en entorno temporal con datos ficticios, validando plantillas y conservando archivos existentes; instalación real no verificada
-  - [ ] B10.1 Preparar y validar la configuración sin sobrescribir archivos ni ejecutar pasos privilegiados → comprobado con pruebas aisladas y plantillas de servicio y backup
 - [ ] B14 Probar la recuperación desde backup en una base aislada
 - [ ] B11 Guiar la conexión inicial de un agente preservando su configuración y secretos
 - [ ] B12 Hacer visible la memoria al inicio sin bloquear al agente ante fallos
@@ -32,6 +29,10 @@ Living document maintained by the planner. Priority is MoSCoW; order within a se
 - [ ] B26.3 Validación formal del primer handoff del hook — alcance fallido; excluida del cierre reducido autorizado, sin declarar validado ese handoff.
 
 ## Done
+
+- [x] B10 Preparación de servicio y backup validada con datos ficticios y 110 pruebas, sin sobrescribir; instalación real no verificada. Franco aceptó cierre sin mutaciones; primer handoff sin aceptación formal. Fricción conservada en `docs/memory.md`.
+
+- [x] B27 Preparación aislada documentada en `docs/pruebas-offline.md` y validada desde caché vacía con 107 pruebas; requiere registro npm, no garantiza suite totalmente offline ni uso real; sin contexto adicional que preservar.
 
 - [x] B26 Cierre de alcance reducido autorizado: documentos, doctor, pruebas aisladas e integración y activación local comprobados; primer handoff sin validación formal, equivalencia y cobertura total no garantizadas; detalle en `docs/archive/tasks/B26.md`.
 
